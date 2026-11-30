@@ -72,7 +72,7 @@ Después, en la app:
 
 ## Qué vigilar durante el piloto
 
-- **Pausa por inactividad**: Supabase pausa el proyecto gratuito tras una semana sin uso. Los datos se conservan y se reactiva desde el panel con **Restore project**.
+- **Pausa por inactividad**: Supabase pausa el proyecto gratuito tras una semana sin actividad suficiente. Para evitarlo, el workflow `.github/workflows/mantener-supabase.yml` (en `reservao/gestiondeproyectos`) llama todos los días a la función `mantener_activo()` de la base, que solo devuelve la hora. Si alguna vez se pausa igual, los datos se conservan y se reactiva desde el panel con **Restore project** (hay 90 días para hacerlo). Si el workflow falla, GitHub avisa por correo; GitHub también lo desactiva si el repositorio pasa 60 días sin cambios, y en ese caso se reactiva desde la pestaña **Actions**.
 - **Transferencia** (límite de 5 GB al mes): cada cambio hace que las pantallas abiertas descarguen todos los datos. Con 15 personas debería alcanzar, pero conviene revisar **Usage** en el panel cada cierta cantidad de semanas.
 - **Respaldos**: el plan gratuito no los hace. Cada cierto tiempo, exportar las tablas a CSV desde **Table Editor**, sobre todo `proyectos`, `actividades`, `tareas` y `notas`.
 - **Datos del modo demo**: lo que cada persona haya ingresado en su navegador no se traspasa a Supabase.

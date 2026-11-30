@@ -1,0 +1,42 @@
+# Hace una consulta diaria a Supabase para que no pause el proyecto gratuito.
+# Supabase pausa los proyectos Free tras 7 días sin actividad suficiente.
+#
+# Llama a la función public.mantener_activo() (supabase/schema.sql), que solo
+# devuelve la hora del servidor. La URL y la clave publishable son públicas por
+# diseño (las mismas de pages.yml). Si la llamada falla, el workflow queda en rojo
+# y GitHub avisa por correo a quien lo activó.
+#
+# Corre solo en reservao/gestiondeproyectos, igual que la publicación.
+# Ojo: GitHub desactiva los workflows programados de un repo público tras 60 días
+# sin cambios en el repo; si pasa, avisa por correo y se reactiva desde Actions.
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: '17 12 * * *' # todos los días, 12:17 UTC (09:17 en Chile en verano)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  llamar:
+    if: github.repository == 'reservao/gestiondeproyectos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://flcnrkxypihxkaqgcrad.supabase.co
+      SUPABASE_KEY: sb_publishable_Y5lr_jfBn_Z3xUoVXUM89Q_IDCfTxRa
+    steps:
+      - name: Consultar la base
+        run: |
+          for intento in 1 2 3; do
+            if respuesta=$(curl -fsS --max-time 30 -X POST "$SUPABASE_URL/rest/v1/rpc/mantener_activo" \
+                -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}'); then
+              echo "Supabase respondió: $respuesta"
+              exit 0
+            fi
+            echo "Intento $intento falló; reintento en 30 segundos."
+            sleep 30
+          done
+          echo "::error::Supabase no respondió. Si el proyecto está pausado, reactívalo desde el panel (Restore project)."
+          exit 1

@@ -113,3 +113,17 @@ begin
     end;
   end loop;
 end $$;
+
+-- Llamado diario para que Supabase no pause el proyecto gratuito por inactividad
+-- (lo hace .github/workflows/mantener-supabase.yml). Solo devuelve la hora del
+-- servidor: no lee ni escribe datos del equipo.
+create or replace function public.mantener_activo()
+returns timestamptz
+language sql
+stable
+security invoker
+set search_path = ''
+as $$ select now() $$;
+
+revoke all on function public.mantener_activo() from public;
+grant execute on function public.mantener_activo() to anon, authenticated;
