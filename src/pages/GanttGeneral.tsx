@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FormActividad, FormEntregable, FormHito } from '../components/formularios'
-import { Gantt, SelectorEscala, type Escala, type FilaGantt } from '../components/Gantt'
+import { Flag, Package } from 'lucide-react'
+import { Gantt, LeyendaGantt, SelectorEscala, type Escala, type FilaGantt } from '../components/Gantt'
+import { useTitulo } from '../lib/texto'
 import { Avatar } from '../components/ui'
 import { hoy } from '../lib/fechas'
 import { useDbFiltrada, useLookups, useStore } from '../lib/store'
@@ -9,6 +11,7 @@ import type { Actividad, Entregable, Hito } from '../lib/types'
 
 /** Todos los proyectos activos en una sola línea de tiempo. */
 export default function GanttGeneral() {
+  useTitulo('Gantt general')
   const { guardar } = useStore()
   const db = useDbFiltrada()
   const { persona } = useLookups()
@@ -60,7 +63,12 @@ export default function GanttGeneral() {
       filas.push({
         tipo: 'hito',
         id: e.id,
-        etiqueta: `📦 ${e.nombre}`,
+        etiqueta: (
+          <span className="flex items-center gap-1.5" title={e.nombre}>
+            <Package size={13} className="shrink-0 text-indigo-500" aria-label="Entregable" />
+            <span className="truncate">{e.nombre}</span>
+          </span>
+        ),
         detalle: <Avatar persona={persona(e.responsableId)} />,
         fecha: e.fecha,
         color: e.estado !== 'entregado' && e.fecha < hoy() ? '#ef4444' : '#6366f1',
@@ -71,7 +79,12 @@ export default function GanttGeneral() {
       filas.push({
         tipo: 'hito',
         id: h.id,
-        etiqueta: `🚩 ${h.nombre}`,
+        etiqueta: (
+          <span className="flex items-center gap-1.5" title={h.nombre}>
+            <Flag size={13} className="shrink-0 text-amber-500" aria-label="Hito" />
+            <span className="truncate">{h.nombre}</span>
+          </span>
+        ),
         fecha: h.fechaPlan!,
         color: !h.cumplido && h.fechaPlan! < hoy() ? '#ef4444' : '#f59e0b',
         completado: h.cumplido,
@@ -102,6 +115,7 @@ export default function GanttGeneral() {
         </div>
       </div>
       <Gantt filas={filas} escala={escala} />
+      <LeyendaGantt conEntregables={verEntregables} conHitos={verHitos} />
       {form?.tipo === 'actividad' && <FormActividad actividad={form.x} proyectoId={form.x.proyectoId} onCerrar={() => setForm(null)} />}
       {form?.tipo === 'entregable' && <FormEntregable entregable={form.x} proyectoId={form.x.proyectoId} onCerrar={() => setForm(null)} />}
       {form?.tipo === 'hito' && <FormHito hito={form.x} proyectoId={form.x.proyectoId} onCerrar={() => setForm(null)} />}

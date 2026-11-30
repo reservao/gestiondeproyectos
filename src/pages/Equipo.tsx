@@ -6,8 +6,10 @@ import { agendaSemana } from '../lib/agenda'
 import { hoy, lunesDe } from '../lib/fechas'
 import { useDbFiltrada } from '../lib/store'
 import type { Persona } from '../lib/types'
+import { plural, useTitulo } from '../lib/texto'
 
 export default function Equipo() {
+  useTitulo('Equipo')
   const db = useDbFiltrada()
   const [form, setForm] = useState<{ x?: Persona } | null>(null)
   const agenda = agendaSemana(db, lunesDe(hoy()))
@@ -39,21 +41,25 @@ export default function Equipo() {
                   Editar
                 </button>
               </div>
-              <div className="mt-3 flex gap-2 text-xs">
-                <Badge color="indigo">{pendientes} pendiente(s) esta semana</Badge>
-                {atrasados > 0 && <Badge color="red">{atrasados} atrasado(s)</Badge>}
-              </div>
+              <Link to="/semana" className="mt-3 flex gap-2 text-xs hover:opacity-80" title="Ver su semana">
+                <Badge color="indigo">{plural(pendientes, 'pendiente')} esta semana</Badge>
+                {atrasados > 0 && <Badge color="red">{plural(atrasados, 'atrasado')}</Badge>}
+              </Link>
               <div className="mt-3 space-y-1 text-sm">
                 {comoJefe.map((x) => (
                   <Link key={x.id} to={`/proyectos/${x.id}`} className="flex items-center gap-2 hover:text-indigo-600">
                     <Badge color="amber">Jefe</Badge>
-                    <span className="truncate">{x.nombre}</span>
+                    <span className="truncate" title={x.nombre}>
+                      {x.nombre}
+                    </span>
                   </Link>
                 ))}
                 {comoConsultor.map((x) => (
                   <Link key={x.id} to={`/proyectos/${x.id}`} className="flex items-center gap-2 hover:text-indigo-600">
                     <Badge color="sky">Consultor</Badge>
-                    <span className="truncate">{x.nombre}</span>
+                    <span className="truncate" title={x.nombre}>
+                      {x.nombre}
+                    </span>
                   </Link>
                 ))}
                 {comoJefe.length + comoConsultor.length === 0 && <p className="text-xs text-slate-400">Sin proyectos activos.</p>}

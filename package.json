@@ -9,11 +9,14 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "build:demo": "vite build --mode demo && node scripts/demo.mjs",
-    "herramientas": "node scripts/actualizar-herramientas.mjs"
+    "herramientas": "node scripts/actualizar-herramientas.mjs",
+    "solicitudes": "node scripts/actualizar-solicitudes.mjs",
+    "publicar": "node scripts/publicar.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
     "date-fns": "^4.4.0",
+    "lucide-react": "^0.460.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.4"

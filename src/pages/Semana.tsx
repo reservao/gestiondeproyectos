@@ -6,6 +6,7 @@ import { Avatar } from '../components/ui'
 import { agendaSemana, type ItemAgenda } from '../lib/agenda'
 import { fmt, fmtSemana, hoy, lunesDe, sumarDias } from '../lib/fechas'
 import { useDbFiltrada } from '../lib/store'
+import { plural, useTitulo } from '../lib/texto'
 
 /**
  * Planificación semanal: junta lo que viene de los proyectos (Gantt, entregables,
@@ -14,6 +15,7 @@ import { useDbFiltrada } from '../lib/store'
 export default function Semana() {
   const db = useDbFiltrada()
   const [lunes, setLunes] = useState(lunesDe(hoy()))
+  useTitulo(`Semana ${fmt(lunes, 'I')}`)
   const [vista, setVista] = useState<'persona' | 'proyecto'>('persona')
   const [soloPendientes, setSoloPendientes] = useState(false)
   const [nuevo, setNuevo] = useState<{ personaId?: string | null; proyectoId?: string | null } | null>(null)
@@ -49,13 +51,13 @@ export default function Semana() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button className="btn-secondary" onClick={() => setLunes(sumarDias(lunes, -7))}>
+          <button className="btn-secondary" onClick={() => setLunes(sumarDias(lunes, -7))} aria-label="Semana anterior" title="Semana anterior">
             ←
           </button>
           <button className="btn-secondary" onClick={() => setLunes(lunesDe(hoy()))} disabled={esActual}>
             Hoy
           </button>
-          <button className="btn-secondary" onClick={() => setLunes(sumarDias(lunes, 7))}>
+          <button className="btn-secondary" onClick={() => setLunes(sumarDias(lunes, 7))} aria-label="Semana siguiente" title="Semana siguiente">
             →
           </button>
           <div className="inline-flex overflow-hidden rounded-md border border-slate-300 bg-white text-sm">
@@ -95,8 +97,8 @@ export default function Semana() {
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <h2 className="font-semibold">{g.titulo}</h2>
                   <div className="text-right text-xs text-slate-500">
-                    {pendientes} pendiente(s)
-                    {atrasados > 0 && <div className="font-medium text-red-600">{atrasados} atrasado(s)</div>}
+                    {plural(pendientes, 'pendiente')}
+                    {atrasados > 0 && <div className="font-medium text-red-600">{plural(atrasados, 'atrasado')}</div>}
                   </div>
                 </div>
                 <div className="flex-1">
@@ -106,7 +108,7 @@ export default function Semana() {
                   className="mt-2 self-start text-xs text-indigo-600 hover:underline"
                   onClick={() => setNuevo({ personaId: g.id })}
                 >
-                  + agregar
+                  + Agregar pendiente
                 </button>
               </section>
             )

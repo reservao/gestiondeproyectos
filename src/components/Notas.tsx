@@ -138,7 +138,7 @@ const HERRAMIENTAS: { cmd: string; arg?: string; etiqueta: string; titulo: strin
   { cmd: 'formatBlock', arg: 'p', etiqueta: 'Normal', titulo: 'Texto normal' },
   { cmd: 'insertUnorderedList', etiqueta: '• Lista', titulo: 'Lista con viñetas' },
   { cmd: 'insertOrderedList', etiqueta: '1. Lista', titulo: 'Lista numerada' },
-  { cmd: 'removeFormat', etiqueta: '⌫ Formato', titulo: 'Quitar formato' },
+  { cmd: 'removeFormat', etiqueta: 'Quitar formato', titulo: 'Quitar el formato del texto seleccionado' },
 ]
 
 function Editor({ nota, onCambio, onEliminar }: { nota: Nota; onCambio: (c: Partial<Nota>) => void; onEliminar: () => void }) {
@@ -228,7 +228,7 @@ function Editor({ nota, onCambio, onEliminar }: { nota: Nota; onCambio: (c: Part
           </div>
         </div>
         <BotonConfirmar pregunta="¿Eliminar esta nota?" onConfirmar={onEliminar}>
-          Eliminar
+          Eliminar nota
         </BotonConfirmar>
       </div>
 
@@ -256,7 +256,7 @@ function Editor({ nota, onCambio, onEliminar }: { nota: Nota; onCambio: (c: Part
           }}
           className="rounded px-2 py-1 text-xs text-slate-700 hover:bg-white hover:shadow-sm"
         >
-          📅 Fecha
+          Insertar fecha
         </button>
       </div>
 

@@ -7,10 +7,12 @@
  *
  * Todas las personas con cuenta ven todas las herramientas.
  */
+import { ClipboardList, Palette, Puzzle, type LucideIcon } from 'lucide-react'
+
 export type Herramienta = {
   slug: string
   nombre: string
-  icono: string
+  icono: LucideIcon
   descripcion: string
 } & ({ tipo: 'embebida'; archivo: string } | { tipo: 'enlace'; url: string })
 
@@ -18,7 +20,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: 'equipo-tct',
     nombre: 'Equipo TCT',
-    icono: '🧩',
+    icono: Puzzle,
     descripcion: 'Convierte los Word de competencias y pruebas en el SOT, la planilla de carga y el plano.',
     tipo: 'embebida',
     archivo: 'herramientas/equipo-tct/index.html',
@@ -26,7 +28,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: 'analizador-encuestas',
     nombre: 'Analizador de Encuestas',
-    icono: '📋',
+    icono: ClipboardList,
     descripcion: 'Analiza bases de encuestas en Excel y genera gráficos y organigramas.',
     tipo: 'embebida',
     archivo: 'herramientas/analizador-encuestas/index.html',
@@ -34,7 +36,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: 'solicitudes-diseno',
     nombre: 'Solicitudes de Diseño',
-    icono: '🎨',
+    icono: Palette,
     descripcion: 'Pide y sigue piezas de diseño. Tiene su propio inicio de sesión.',
     tipo: 'enlace',
     url: 'https://solicitudes-diseno.pages.dev',

@@ -6,6 +6,8 @@ import { resumenProyecto } from '../lib/agenda'
 import { fmt } from '../lib/fechas'
 import { useDbFiltrada, useLookups } from '../lib/store'
 import { ESTADOS_PROYECTO, type EstadoProyecto } from '../lib/types'
+import { TriangleAlert } from 'lucide-react'
+import { plural, useTitulo } from '../lib/texto'
 
 const COLOR_ESTADO: Record<EstadoProyecto, 'sky' | 'green' | 'amber' | 'slate'> = {
   planificacion: 'sky',
@@ -15,6 +17,7 @@ const COLOR_ESTADO: Record<EstadoProyecto, 'sky' | 'green' | 'amber' | 'slate'> 
 }
 
 export default function Proyectos() {
+  useTitulo('Proyectos')
   const db = useDbFiltrada()
   const { persona } = useLookups()
   const navigate = useNavigate()
@@ -52,8 +55,12 @@ export default function Proyectos() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-xs text-slate-400">{p.codigo}</div>
-                  <div className="truncate font-semibold">{p.nombre}</div>
-                  <div className="truncate text-sm text-slate-500">{p.cliente}</div>
+                  <div className="truncate font-semibold" title={p.nombre}>
+                    {p.nombre}
+                  </div>
+                  <div className="truncate text-sm text-slate-500" title={p.cliente}>
+                    {p.cliente}
+                  </div>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <Badge color={COLOR_ESTADO[p.estado]}>{ESTADOS_PROYECTO[p.estado]}</Badge>
@@ -93,8 +100,8 @@ export default function Proyectos() {
                 </div>
               </div>
               {r.alertas > 0 && (
-                <div className="mt-3 text-xs font-medium text-red-600">
-                  ⚠ {r.alertas} cosa(s) atrasada(s) o vencida(s)
+                <div className="mt-3 flex items-center gap-1 text-xs font-medium text-red-600">
+                  <TriangleAlert size={13} /> {plural(r.alertas, 'atrasado')}
                 </div>
               )}
             </Link>

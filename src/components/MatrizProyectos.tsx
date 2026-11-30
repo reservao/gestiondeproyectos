@@ -5,6 +5,7 @@ import { Avatar, Badge, BadgeLinea, BadgePrioridad } from './ui'
 import { ETIQUETA_TIPO, type ItemAgenda } from '../lib/agenda'
 import { fmt } from '../lib/fechas'
 import { useLookups } from '../lib/store'
+import { plural } from '../lib/texto'
 import type { Proyecto } from '../lib/types'
 
 /**
@@ -35,7 +36,8 @@ export function MatrizProyectos({
           <tr className="text-left text-xs text-slate-500">
             <th className="sticky left-0 z-10 w-64 min-w-64 border-r border-b border-slate-200 bg-white px-3 py-2 font-medium">Proyecto</th>
             <th className="border-b border-slate-200 px-3 py-2 font-medium">
-              Actividades de la semana →
+              Actividades de la semana
+              <span className="ml-2 font-normal text-slate-400">· el borde izquierdo de cada tarjeta tiene el color del responsable</span>
             </th>
           </tr>
         </thead>
@@ -69,8 +71,8 @@ export function MatrizProyectos({
                     </div>
                   )}
                   <div className="mt-2 text-xs text-slate-500">
-                    {pendientes} pendiente(s)
-                    {atrasados > 0 && <span className="ml-1 font-medium text-red-600">· {atrasados} atrasado(s)</span>}
+                    {plural(pendientes, 'pendiente')}
+                    {atrasados > 0 && <span className="ml-1 font-medium text-red-600">· {plural(atrasados, 'atrasado')}</span>}
                   </div>
                 </td>
                 <td className="border-b border-slate-200 p-2">
@@ -82,7 +84,7 @@ export function MatrizProyectos({
                       onClick={() => onAgregar(p?.id ?? null)}
                       className="flex min-h-20 w-48 items-center justify-center rounded-md border border-dashed border-slate-300 text-xs text-slate-500 hover:border-indigo-400 hover:text-indigo-600"
                     >
-                      + Proponer actividad
+                      + Agregar pendiente
                     </button>
                   </div>
                 </td>

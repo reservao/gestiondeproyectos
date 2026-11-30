@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { FormActividad, FormEntregable, FormHito, FormProyecto, FormTarea } from '../components/formularios'
 import { Notas } from '../components/Notas'
 import { ModalCompartir } from '../components/ModalCompartir'
-import { Gantt, SelectorEscala, type Escala, type FilaGantt } from '../components/Gantt'
+import { Gantt, LeyendaGantt, SelectorEscala, type Escala, type FilaGantt } from '../components/Gantt'
+import { Link2 } from 'lucide-react'
+import { plural, useTitulo } from '../lib/texto'
 import { Avatar, Badge, BadgePrioridad, PersonaChip, Vacio, BotonConfirmar, BadgeLinea } from '../components/ui'
 import { resumenProyecto } from '../lib/agenda'
 import { diasEntre, fmt, hoy, relativo } from '../lib/fechas'
@@ -30,6 +32,7 @@ export default function ProyectoDetalle() {
   const [editando, setEditando] = useState(false)
 
   const p = db.proyectos.find((x) => x.id === id)
+  useTitulo(p ? `${p.codigo ? p.codigo + ' · ' : ''}${p.nombre}` : 'Proyecto no encontrado')
   if (!p)
     return (
       <div className="py-20 text-center text-slate-500">
@@ -70,23 +73,27 @@ export default function ProyectoDetalle() {
                 navigate('/proyectos')
               }}
             >
-              Eliminar
+              Eliminar proyecto
             </BotonConfirmar>
           </div>
         </div>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto border-b border-slate-200">
+      <nav role="tablist" aria-label="Secciones del proyecto" className="sin-scrollbar flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200">
         {PESTANAS.map(([k, l]) => (
           <button
             key={k}
+            role="tab"
+            aria-selected={pestana === k}
             onClick={() => setParams({ tab: k }, { replace: true })}
             className={`-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap ${pestana === k ? 'border-indigo-600 font-medium text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
           >
             {l}
-            {k === 'hitos' && r.hitosVencidos.length > 0 && <span className="ml-1 text-red-600">●</span>}
-            {k === 'tareas' && r.tareasAtrasadas.length > 0 && <span className="ml-1 text-red-600">●</span>}
-            {k === 'entregables' && r.entregablesAtrasados.length > 0 && <span className="ml-1 text-red-600">●</span>}
+            {k === 'hitos' && r.hitosVencidos.length > 0 && <PuntoAtraso texto={plural(r.hitosVencidos.length, 'hito vencido', 'hitos vencidos')} />}
+            {k === 'tareas' && r.tareasAtrasadas.length > 0 && <PuntoAtraso texto={plural(r.tareasAtrasadas.length, 'tarea atrasada', 'tareas atrasadas')} />}
+            {k === 'entregables' && r.entregablesAtrasados.length > 0 && (
+              <PuntoAtraso texto={plural(r.entregablesAtrasados.length, 'entregable atrasado', 'entregables atrasados')} />
+            )}
             {k === 'notas' && cantidadNotas > 0 && <span className="ml-1 text-xs text-slate-400">{cantidadNotas}</span>}
           </button>
         ))}
@@ -101,6 +108,15 @@ export default function ProyectoDetalle() {
 
       {editando && <FormProyecto proyecto={p} onCerrar={() => setEditando(false)} />}
     </div>
+  )
+}
+
+function PuntoAtraso({ texto }: { texto: string }) {
+  return (
+    // relative: el texto oculto (sr-only) se posiciona aquí y no ensancha la página en el teléfono.
+    <span className="relative ml-1 text-red-600" title={texto}>
+      ●<span className="sr-only"> ({texto})</span>
+    </span>
   )
 }
 
@@ -158,11 +174,11 @@ function Resumen({ p }: { p: Proyecto }) {
               {r.tareasHechas} de {r.tareas.length}
             </dd>
             <dt className="text-slate-500">Atrasos</dt>
-            <dd className={r.alertas ? 'font-medium text-red-600' : 'text-emerald-600'}>{r.alertas ? `${r.alertas} pendiente(s)` : 'Al día'}</dd>
+            <dd className={r.alertas ? 'font-medium text-red-600' : 'text-emerald-600'}>{r.alertas ? plural(r.alertas, 'atrasado') : 'Al día'}</dd>
           </dl>
         </Panel>
         {p.descripcion && (
-          <Panel titulo="Notas">
+          <Panel titulo="Descripción">
             <p className="text-sm whitespace-pre-wrap text-slate-600">{p.descripcion}</p>
           </Panel>
         )}
@@ -205,6 +221,7 @@ function GanttProyecto({ p }: { p: Proyecto }) {
   const actividades = db.actividades.filter((a) => a.proyectoId === p.id).sort((a, b) => a.orden - b.orden || a.inicio.localeCompare(b.inicio))
   const entregables = db.entregables.filter((e) => e.proyectoId === p.id).sort((a, b) => a.fecha.localeCompare(b.fecha))
   const hitos = db.hitos.filter((h) => h.proyectoId === p.id && h.fechaPlan).sort((a, b) => a.fechaPlan!.localeCompare(b.fechaPlan!))
+  const hitosSinFecha = db.hitos.filter((h) => h.proyectoId === p.id && !h.fechaPlan).length
 
   const filas: FilaGantt[] = [
     { tipo: 'grupo', id: 'g-act', etiqueta: `Actividades (${actividades.length})` },
@@ -235,7 +252,20 @@ function GanttProyecto({ p }: { p: Proyecto }) {
         onClick: () => setForm({ tipo: 'entregable', x: e }),
       }),
     ),
-    { tipo: 'grupo', id: 'g-hit', etiqueta: `Hitos de gestión (${hitos.length})` },
+    {
+      tipo: 'grupo',
+      id: 'g-hit',
+      etiqueta: (
+        <>
+          Hitos de gestión ({hitos.length})
+          {hitosSinFecha > 0 && (
+            <span className="ml-1 text-xs font-normal text-slate-500" title="Ponles fecha en la pestaña Hitos de gestión para verlos en la Gantt">
+              · {hitosSinFecha} sin fecha
+            </span>
+          )}
+        </>
+      ),
+    },
     ...hitos.map(
       (h): FilaGantt => ({
         tipo: 'hito',
@@ -264,13 +294,11 @@ function GanttProyecto({ p }: { p: Proyecto }) {
         <span className="ml-auto text-xs text-slate-500">Arrastra las barras para mover fechas, o sus bordes para alargarlas.</span>
         <SelectorEscala escala={escala} onChange={setEscala} />
         <button className="btn-secondary" onClick={() => setCompartir(true)}>
-          🔗 Compartir con cliente
+          <Link2 size={15} /> Compartir con cliente
         </button>
       </div>
       <Gantt filas={filas} escala={escala} desde={p.fechaInicio} hasta={p.fechaFin} />
-      <p className="text-xs text-slate-500">
-        ◆ relleno = cumplido / entregado · ◇ vacío = pendiente · rojo = atrasado · línea roja vertical = hoy
-      </p>
+      <LeyendaGantt />
       {compartir && <ModalCompartir p={p} onCerrar={() => setCompartir(false)} />}
       {form?.tipo === 'actividad' && <FormActividad actividad={form.x} proyectoId={p.id} onCerrar={() => setForm(null)} />}
       {form?.tipo === 'entregable' && <FormEntregable entregable={form.x} proyectoId={p.id} onCerrar={() => setForm(null)} />}
@@ -348,8 +376,8 @@ function Hitos({ p }: { p: Proyecto }) {
                     <Badge color="slate">Sin fecha</Badge>
                   )}
                 </td>
-                <td className="max-w-xs cursor-pointer truncate px-3 text-xs text-slate-500" onClick={() => setForm({ x: h })}>
-                  {h.notas}
+                <td className="max-w-xs cursor-pointer truncate px-3 text-xs text-slate-500" onClick={() => setForm({ x: h })} title={h.notas || undefined}>
+                  {h.notas || <span className="text-slate-300 group-hover:text-indigo-500">+ Agregar nota</span>}
                 </td>
                 <td className="px-2 text-slate-400 opacity-0 group-hover:opacity-100">
                   <button onClick={() => mover(h, -1)} disabled={i === 0} className="px-1 hover:text-slate-700 disabled:opacity-30" title="Subir">

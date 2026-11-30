@@ -8,6 +8,8 @@ import { Modal } from './ui'
 export function ModalCompartir({ p, onCerrar }: { p: Proyecto; onCerrar: () => void }) {
   const { db } = useStore()
   const [conResponsables, setConResponsables] = useState(true)
+  // Los hitos de gestión (OC, factura, PEP…) son administrativos: por defecto el cliente no los ve.
+  const [conHitos, setConHitos] = useState(false)
   const [enlace, setEnlace] = useState('')
   const [copiado, setCopiado] = useState(false)
   const ref = useRef<HTMLInputElement>(null)
@@ -15,11 +17,11 @@ export function ModalCompartir({ p, onCerrar }: { p: Proyecto; onCerrar: () => v
   useEffect(() => {
     let vigente = true
     setEnlace('')
-    codificarFoto(crearFoto(db, p, conResponsables)).then((c) => vigente && setEnlace(enlaceCliente(c)))
+    codificarFoto(crearFoto(db, p, { conResponsables, conHitos })).then((c) => vigente && setEnlace(enlaceCliente(c)))
     return () => {
       vigente = false
     }
-  }, [db, p, conResponsables])
+  }, [db, p, conResponsables, conHitos])
 
   const copiar = async () => {
     try {
@@ -35,13 +37,22 @@ export function ModalCompartir({ p, onCerrar }: { p: Proyecto; onCerrar: () => v
     <Modal titulo="Compartir Gantt con el cliente" abierto onCerrar={onCerrar}>
       <div className="space-y-4 text-sm">
         <p className="text-slate-600">
-          El cliente verá la Gantt completa del proyecto (actividades, entregables e hitos) en una página de solo lectura. No verá notas, tareas
-          internas ni otros proyectos.
+          El cliente verá las actividades y los entregables del proyecto en una página de solo lectura. No verá notas, tareas internas ni otros
+          proyectos.
         </p>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={conResponsables} onChange={(e) => setConResponsables(e.target.checked)} />
-          Mostrar el nombre del responsable de cada actividad
-        </label>
+        <div className="space-y-2">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={conResponsables} onChange={(e) => setConResponsables(e.target.checked)} />
+            Mostrar el nombre del responsable de cada actividad
+          </label>
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-0.5" checked={conHitos} onChange={(e) => setConHitos(e.target.checked)} />
+            <span>
+              Incluir los hitos de gestión
+              <span className="block text-xs text-slate-500">Son internos (kick off, PEP, orden de compra, factura, cierre). Inclúyelos solo si el cliente debe verlos.</span>
+            </span>
+          </label>
+        </div>
         <div className="flex gap-2">
           <input ref={ref} readOnly className="input font-mono text-xs" value={enlace || 'Generando enlace…'} onFocus={(e) => e.target.select()} />
           <button className="btn-primary shrink-0" onClick={copiar} disabled={!enlace}>

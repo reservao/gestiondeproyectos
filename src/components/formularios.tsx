@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { useStore } from '../lib/store'
 import { hitosPlantilla, nuevoId } from '../lib/demo'
 import { hoy, sumarDias } from '../lib/fechas'
+import { plural } from '../lib/texto'
 import {
   ESTADOS_PROYECTO,
   ESTADOS_TAREA,
@@ -121,11 +122,11 @@ export function FormProyecto({ proyecto, onCerrar, onCreado }: { proyecto?: Proy
         <Campo label="Código">
           <input className="input" value={p.codigo} onChange={(e) => set('codigo', e.target.value)} placeholder="PRY-003" />
         </Campo>
-        <Campo label="Nombre del proyecto" className="col-span-2">
+        <Campo label="Nombre del proyecto" className="col-span-2" requerido>
           <input className="input" required autoFocus value={p.nombre} onChange={(e) => set('nombre', e.target.value)} />
         </Campo>
       </div>
-      <Campo label="Línea de negocio">
+      <Campo label="Línea de negocio" requerido>
         {nuevaLinea === null ? (
           <select
             className="input"
@@ -174,10 +175,10 @@ export function FormProyecto({ proyecto, onCerrar, onCreado }: { proyecto?: Proy
         </Campo>
       </Fila2>
       <Fila2>
-        <Campo label="Fecha de inicio">
+        <Campo label="Fecha de inicio" requerido>
           <input type="date" className="input" required value={p.fechaInicio} onChange={(e) => set('fechaInicio', e.target.value)} />
         </Campo>
-        <Campo label="Fecha de término">
+        <Campo label="Fecha de término" requerido>
           <input type="date" className="input" required min={p.fechaInicio} value={p.fechaFin} onChange={(e) => set('fechaFin', e.target.value)} />
         </Campo>
       </Fila2>
@@ -243,7 +244,7 @@ export function FormHito({ hito, proyectoId, onCerrar }: { hito?: Hito; proyecto
       onGuardar={() => guardar('hitos', h)}
       onEliminar={hito ? () => borrar('hitos', h.id) : undefined}
     >
-      <Campo label="Hito">
+      <Campo label="Hito" requerido>
         <input className="input" required autoFocus value={h.nombre} onChange={(e) => set('nombre', e.target.value)} placeholder="Ej: Factura 2 (50%)" />
       </Campo>
       <Fila2>
@@ -289,11 +290,11 @@ export function FormEntregable({ entregable, proyectoId, onCerrar }: { entregabl
       onGuardar={() => guardar('entregables', x)}
       onEliminar={entregable ? () => borrar('entregables', x.id) : undefined}
     >
-      <Campo label="Entregable">
+      <Campo label="Entregable" requerido>
         <input className="input" required autoFocus value={x.nombre} onChange={(e) => set('nombre', e.target.value)} placeholder="Ej: Informe de diagnóstico" />
       </Campo>
       <Fila2>
-        <Campo label="Fecha de entrega">
+        <Campo label="Fecha de entrega" requerido>
           <input type="date" className="input" required value={x.fecha} onChange={(e) => set('fecha', e.target.value)} />
         </Campo>
         <Campo label="Responsable">
@@ -336,14 +337,14 @@ export function FormActividad({ actividad, proyectoId, onCerrar }: { actividad?:
       onGuardar={() => guardar('actividades', a)}
       onEliminar={actividad ? () => borrar('actividades', a.id) : undefined}
     >
-      <Campo label="Actividad / fase">
+      <Campo label="Actividad / fase" requerido>
         <input className="input" required autoFocus value={a.nombre} onChange={(e) => set('nombre', e.target.value)} />
       </Campo>
       <Fila2>
-        <Campo label="Inicio">
+        <Campo label="Inicio" requerido>
           <input type="date" className="input" required value={a.inicio} onChange={(e) => set('inicio', e.target.value)} />
         </Campo>
-        <Campo label="Fin">
+        <Campo label="Fin" requerido>
           <input type="date" className="input" required min={a.inicio} value={a.fin} onChange={(e) => set('fin', e.target.value)} />
         </Campo>
       </Fila2>
@@ -394,14 +395,14 @@ export function FormTarea({
       onGuardar={() => guardar('tareas', t)}
       onEliminar={tarea ? () => borrar('tareas', t.id) : undefined}
     >
-      <Campo label="Tarea">
+      <Campo label="Tarea" requerido>
         <input className="input" required autoFocus value={t.titulo} onChange={(e) => set('titulo', e.target.value)} />
       </Campo>
       <Fila2>
         <Campo label="Responsable">
           <SelectPersona value={t.responsableId} onChange={(v) => set('responsableId', v)} />
         </Campo>
-        <Campo label="Fecha de entrega">
+        <Campo label="Fecha de entrega" requerido>
           <input type="date" className="input" value={t.fechaEntrega ?? ''} onChange={(e) => set('fechaEntrega', e.target.value || null)} />
         </Campo>
       </Fila2>
@@ -457,7 +458,7 @@ export function FormItemSemana({
       onGuardar={() => guardar('itemsSemana', x)}
       onEliminar={item ? () => borrar('itemsSemana', x.id) : undefined}
     >
-      <Campo label="¿Qué hay que hacer?">
+      <Campo label="¿Qué hay que hacer?" requerido>
         <input className="input" required autoFocus value={x.titulo} onChange={(e) => set('titulo', e.target.value)} />
       </Campo>
       <Fila2>
@@ -504,7 +505,7 @@ export function FormPersona({ persona, onCerrar }: { persona?: Persona; onCerrar
       onGuardar={() => guardar('personas', p)}
       onEliminar={persona ? () => borrar('personas', p.id) : undefined}
     >
-      <Campo label="Nombre">
+      <Campo label="Nombre" requerido>
         <input className="input" required autoFocus value={p.nombre} onChange={(e) => setP({ ...p, nombre: e.target.value })} />
       </Campo>
       <Campo label="Rol / cargo">
@@ -573,8 +574,8 @@ export function FormLineas({ onCerrar }: { onCerrar: () => void }) {
                 onChange={(e) => guardar('lineas', { ...l, nombre: e.target.value })}
                 aria-label="Nombre de la línea"
               />
-              <span className="w-20 text-xs text-slate-500">{n} proyecto(s)</span>
-              <BotonConfirmar pregunta={n ? `¿Eliminar? ${n} proyecto(s) quedarán sin línea` : '¿Eliminar?'} onConfirmar={() => eliminar(l)}>
+              <span className="w-20 text-xs text-slate-500">{plural(n, 'proyecto')}</span>
+              <BotonConfirmar pregunta={n ? `¿Eliminar? ${n === 1 ? 'Un proyecto quedará' : `${n} proyectos quedarán`} sin línea` : '¿Eliminar?'} onConfirmar={() => eliminar(l)}>
                 Eliminar
               </BotonConfirmar>
             </li>

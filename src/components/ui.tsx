@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { X } from 'lucide-react'
 import { useStore } from '../lib/store'
 import type { Persona, Prioridad } from '../lib/types'
 import { PRIORIDADES } from '../lib/types'
@@ -16,21 +17,58 @@ export function Modal({
   children: ReactNode
   ancho?: string
 }) {
+  const caja = useRef<HTMLDivElement>(null)
+  const idTitulo = useId()
+  // En una ref para que el efecto no se reinicie (y mueva el foco) en cada render del formulario.
+  const cerrar = useRef(onCerrar)
+  cerrar.current = onCerrar
+
   useEffect(() => {
     if (!abierto) return
-    const fn = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar()
+    // Al abrir: foco dentro del diálogo (respeta el autoFocus de los formularios). Al cerrar: vuelve a donde estaba.
+    const previo = document.activeElement as HTMLElement | null
+    if (!caja.current?.contains(document.activeElement)) caja.current?.focus()
+    const fn = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return cerrar.current()
+      if (e.key !== 'Tab' || !caja.current) return
+      // Mantener el Tab dentro del diálogo.
+      const enfocables = caja.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')
+      if (!enfocables.length) return
+      const primero = enfocables[0]
+      const ultimo = enfocables[enfocables.length - 1]
+      if (e.shiftKey && document.activeElement === primero) {
+        e.preventDefault()
+        ultimo.focus()
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault()
+        primero.focus()
+      }
+    }
     window.addEventListener('keydown', fn)
-    return () => window.removeEventListener('keydown', fn)
-  }, [abierto, onCerrar])
+    return () => {
+      window.removeEventListener('keydown', fn)
+      previo?.focus?.()
+    }
+  }, [abierto])
 
   if (!abierto) return null
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 pt-16" onMouseDown={onCerrar}>
-      <div className={`card w-full ${ancho} p-5`} onMouseDown={(e) => e.stopPropagation()}>
+      <div
+        ref={caja}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={idTitulo}
+        tabIndex={-1}
+        className={`card w-full ${ancho} p-5 outline-none`}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{titulo}</h2>
+          <h2 id={idTitulo} className="text-lg font-semibold">
+            {titulo}
+          </h2>
           <button className="text-slate-400 hover:text-slate-700" onClick={onCerrar} aria-label="Cerrar">
-            ✕
+            <X size={18} />
           </button>
         </div>
         {children}
@@ -39,10 +77,17 @@ export function Modal({
   )
 }
 
-export function Campo({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
+export function Campo({ label, children, className = '', requerido }: { label: string; children: ReactNode; className?: string; requerido?: boolean }) {
   return (
     <label className={`block ${className}`}>
-      <span className="label">{label}</span>
+      <span className="label">
+        {label}
+        {requerido && (
+          <span className="ml-0.5 text-red-500" aria-hidden title="Obligatorio">
+            *
+          </span>
+        )}
+      </span>
       {children}
     </label>
   )

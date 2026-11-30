@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* La copia de Solicitudes de Diseño es solo para revisión: no aporta clases a esta app. */
+@source not "../solicitudes-diseno";
 
 @layer base {
   body { @apply bg-slate-50 text-slate-800 antialiased; }
@@ -13,6 +15,10 @@
   .btn-danger { @apply text-red-600 hover:bg-red-50; }
   .card { @apply rounded-lg border border-slate-200 bg-white shadow-sm; }
 }
+
+/* Filas que se desplazan hacia el lado (pestañas, menú en móvil) sin mostrar la barra. */
+.sin-scrollbar { scrollbar-width: none; }
+.sin-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Editor de notas */
 .nota-editor h2 { @apply mt-3 mb-1 text-lg font-semibold text-slate-900; }

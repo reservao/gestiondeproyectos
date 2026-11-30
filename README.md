@@ -31,12 +31,27 @@ npm run herramientas -- equipo-tct    # solo una
 
 Revisar que funcione (`npm run dev`) y subir el cambio como cualquier otro. Son páginas que procesan los archivos en el navegador y no guardan datos; sus archivos se pueden abrir sin iniciar sesión, igual que en sus repositorios públicos.
 
-## Versión publicada
+## Dónde se trabaja y dónde se publica
 
-La app se publica sola en GitHub Pages con cada cambio que se sube (ver `.github/workflows/pages.yml`):
-**https://reservao.github.io/gestiondeproyectos/**
+- **Código**: este repositorio, `FCH-CIRCULAR/Operacion`. Se trabaja en `Dev` (reglas en [CLAUDE.md](CLAUDE.md)). El paso de `Dev` a `QA` y de `QA` a `main` lo hace el **equipo de QA**; quienes desarrollan no abren ni fusionan esos pull requests.
+- **App publicada**: **https://reservao.github.io/gestiondeproyectos/**, con GitHub Pages desde el repositorio público `reservao/gestiondeproyectos`. La organización tiene el plan gratuito de GitHub, que no permite Pages en repos privados.
 
-Para activarlo una vez: en GitHub, **Settings → Pages → Source: GitHub Actions**. Mientras no se configure Supabase, funciona en modo demo (cada persona ve sus propios datos, guardados en su navegador).
+Para publicar lo que está en `main`, quien tenga permiso de escritura en `reservao/gestiondeproyectos` ejecuta:
+
+```bash
+npm run publicar                  # publica main
+npm run publicar -- --desde Dev   # publica otra rama, solo si el responsable lo pide
+npm run publicar -- --prueba      # muestra qué se publicaría, sin subir nada
+```
+
+El script ([scripts/publicar.mjs](scripts/publicar.mjs)) sube a ese repositorio **público** un solo commit con el código de `main`, sin el historial de este repo y sin lo privado o interno: `solicitudes-diseno/` y su script, `HISTORIAL.md`, `CLAUDE.md` y `.claude/`. GitHub Pages publica solo en unos dos minutos (`.github/workflows/pages.yml`, que en este repositorio aparece como omitido).
+
+- Todo lo demás que llegue a `main` queda público al publicar: no escribas claves, contraseñas, correos personales ni datos de clientes en el repositorio.
+- En `reservao/gestiondeproyectos` no se hacen cambios directos: los cambios se hacen aquí y se publican con el script.
+
+## Solicitudes de Diseño (copia para revisión)
+
+[`solicitudes-diseno/`](solicitudes-diseno/) es una **copia de solo lectura** del código de Solicitudes de Diseño, para que QA lo revise. La app no la usa: el menú abre el sitio publicado de Solicitudes. Su desarrollo sigue en su propio repositorio y la copia se actualiza con `npm run solicitudes` (detalle en [solicitudes-diseno/COPIA.md](solicitudes-diseno/COPIA.md)).
 
 ## Probar la demo
 

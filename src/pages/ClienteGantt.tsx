@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { Gantt, SelectorEscala, type Escala, type FilaGantt } from '../components/Gantt'
+import { Gantt, LeyendaGantt, SelectorEscala, type Escala, type FilaGantt } from '../components/Gantt'
 import { decodificarFoto, type FotoGantt } from '../lib/compartir'
 import { fmt, hoy } from '../lib/fechas'
 
@@ -131,9 +131,7 @@ export default function ClienteGantt() {
       </div>
 
       <Gantt filas={filas} escala={escala} desde={p.inicio} hasta={p.fin} />
-      <p className="text-xs text-slate-500">
-        ◆ relleno = cumplido / entregado · ◇ vacío = pendiente · rojo = atrasado · línea roja vertical = hoy
-      </p>
+      <LeyendaGantt conEntregables={foto.entregables.length > 0} conHitos={foto.hitos.length > 0} />
 
       {proximos.length > 0 && (
         <section className="card p-4">

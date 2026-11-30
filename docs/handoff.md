@@ -5,7 +5,7 @@ Actualizado: **26-11-2026**. Estado: **plan aprobado, en pausa**. No se ha empez
 
 > **Para Claude (chat nuevo):** lee este archivo completo y luego `README.md`. Las decisiones de la sección 2 ya están tomadas por el responsable: no las vuelvas a discutir salvo que él lo pida. No empieces ninguna etapa del plan (sección 3) sin que el responsable lo indique. La interfaz usa español de Chile con tuteo, sin voseo.
 
-> **Ojo:** este repositorio es **público**. No escribas aquí claves, correos personales ni datos de clientes.
+> **Ojo:** desde el 26-11-2026 el código vive en `FCH-CIRCULAR/Operacion` (privado), pero lo que llega a `main` se publica en el repositorio **público** `reservao/gestiondeproyectos`. No escribas aquí claves, correos personales ni datos de clientes.
 
 ---
 

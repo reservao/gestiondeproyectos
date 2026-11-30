@@ -5,6 +5,7 @@ import { hoy } from './fechas'
  * "Foto" de la Gantt de un proyecto para compartir con el cliente.
  * Viaja comprimida dentro del enlace, así que no necesita servidor.
  * Solo incluye lo que se ve en la Gantt: nada de notas, tareas internas ni equipo completo.
+ * Los hitos de gestión (OC, factura, PEP…) son internos: solo van si se pide.
  */
 export interface FotoGantt {
   v: 1
@@ -15,7 +16,7 @@ export interface FotoGantt {
   hitos: { n: string; f: string; ok: boolean }[]
 }
 
-export function crearFoto(db: DB, p: Proyecto, conResponsables: boolean): FotoGantt {
+export function crearFoto(db: DB, p: Proyecto, { conResponsables, conHitos }: { conResponsables: boolean; conHitos: boolean }): FotoGantt {
   const persona = (id: string | null) => (id ? db.personas.find((x) => x.id === id) : undefined)
   return {
     v: 1,
@@ -41,7 +42,7 @@ export function crearFoto(db: DB, p: Proyecto, conResponsables: boolean): FotoGa
         ...(conResponsables && persona(e.responsableId) ? { r: persona(e.responsableId)!.nombre } : {}),
       })),
     hitos: db.hitos
-      .filter((h) => h.proyectoId === p.id && h.fechaPlan)
+      .filter((h) => conHitos && h.proyectoId === p.id && h.fechaPlan)
       .sort((a, b) => a.fechaPlan!.localeCompare(b.fechaPlan!))
       .map((h) => ({ n: h.nombre, f: h.fechaPlan!, ok: h.cumplido })),
   }
