@@ -18,7 +18,7 @@ import { join } from 'node:path'
 
 const PUBLICO = 'https://github.com/reservao/gestiondeproyectos.git'
 const RAMA_PUBLICA = 'claude/determined-tesla-gfwxu1' // la rama que publica Pages
-const EXCLUIR = ['solicitudes-diseno', 'scripts/actualizar-solicitudes.mjs', 'HISTORIAL.md', 'CLAUDE.md', '.claude']
+const EXCLUIR = ['solicitudes-diseno', 'scripts/actualizar-solicitudes.mjs', 'HISTORIAL.md', 'CLAUDE.md', '.claude', 'PRODUCT.md', 'DESIGN.md', '.impeccable']
 // Sin estos archivos lo publicado no sería la app (por ejemplo, una rama aún vacía).
 const OBLIGATORIOS = ['package.json', 'index.html', 'src/main.tsx', '.github/workflows/pages.yml']
 
@@ -51,7 +51,7 @@ const env = { GIT_INDEX_FILE: indice }
 let arbol
 try {
   git(['read-tree', origen], env)
-  git(['rm', '--cached', '-r', '--quiet', '--ignore-unmatch', ...EXCLUIR], env)
+  git(['rm', '--cached', '-r', '-f', '--quiet', '--ignore-unmatch', ...EXCLUIR], env)
   arbol = git(['write-tree'], env)
 } finally {
   rmSync(indice, { force: true })

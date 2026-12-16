@@ -75,6 +75,11 @@ create table if not exists tareas (
   orden int not null default 0
 );
 
+-- El día en que se marcó como hecho. Va aparte para que también llegue a las bases creadas antes (14-12-2026).
+alter table tareas add column if not exists hecho_el date;
+alter table entregables add column if not exists hecho_el date;
+alter table actividades add column if not exists hecho_el date;
+
 create table if not exists items_semana (
   id uuid primary key,
   semana date not null,
@@ -114,16 +119,43 @@ begin
   end loop;
 end $$;
 
--- Llamado diario para que Supabase no pause el proyecto gratuito por inactividad
--- (lo hace .github/workflows/mantener-supabase.yml). Solo devuelve la hora del
--- servidor: no lee ni escribe datos del equipo.
+-- Llamado periódico para que Supabase no pause el proyecto gratuito por inactividad
+-- (lo hace .github/workflows/mantener-supabase.yml, 4 veces al día). Lee las tablas
+-- del equipo, como lo haría la app, y escribe en una tabla propia de una sola fila
+-- (hora del último llamado y cuántos van). Con solo "select now()" Supabase avisó que
+-- pausaría el proyecto; con un llamado al día que escribía en latido lo pausó igual
+-- (16-12-2026). Solo cuenta filas y no devuelve nada de ellas: no cambia datos del equipo. La tabla no tiene políticas: nadie la lee ni
+-- la cambia directamente; solo esta función, que corre con permisos de su dueño.
+create table if not exists public.latido (
+  id smallint primary key default 1 check (id = 1),
+  ultima timestamptz not null default now(),
+  llamadas bigint not null default 0
+);
+alter table public.latido enable row level security;
+revoke all on table public.latido from anon, authenticated;
+
 create or replace function public.mantener_activo()
 returns timestamptz
-language sql
-stable
-security invoker
+language plpgsql
+volatile
+security definer
 set search_path = ''
-as $$ select now() $$;
+as $$
+declare
+  hora timestamptz;
+begin
+  perform count(*) from public.proyectos;
+  perform count(*) from public.hitos;
+  perform count(*) from public.entregables;
+  perform count(*) from public.actividades;
+  perform count(*) from public.tareas;
+  perform count(*) from public.items_semana;
+  insert into public.latido as l (id, ultima, llamadas) values (1, now(), 1)
+    on conflict (id) do update set ultima = excluded.ultima, llamadas = l.llamadas + 1
+    returning ultima into hora;
+  return hora;
+end
+$$;
 
 revoke all on function public.mantener_activo() from public;
 grant execute on function public.mantener_activo() to anon, authenticated;

@@ -97,7 +97,7 @@ export function Gantt({ filas, escala, desde, hasta }: { filas: FilaGantt[]; esc
           {filas.map((f) => (
             <Fila key={f.id} fila={f} x={x} px={px} ancho={ancho} fondo={fondo} anchoEtiqueta={anchoEtiqueta} />
           ))}
-          {filas.length === 0 && <div className="p-6 text-center text-sm text-slate-400">Nada que mostrar todavía.</div>}
+          {filas.length === 0 && <div className="p-6 text-center text-sm text-slate-500">Nada que mostrar todavía.</div>}
           {/* Línea de hoy */}
           <div className="pointer-events-none absolute top-0 bottom-0 z-10 w-0.5 bg-red-400/70" style={{ left: anchoEtiqueta + x(hoy()) + px / 2 }} />
         </div>

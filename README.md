@@ -44,7 +44,7 @@ npm run publicar -- --desde Dev   # publica otra rama, solo si el responsable lo
 npm run publicar -- --prueba      # muestra qué se publicaría, sin subir nada
 ```
 
-El script ([scripts/publicar.mjs](scripts/publicar.mjs)) sube a ese repositorio **público** un solo commit con el código de `main`, sin el historial de este repo y sin lo privado o interno: `solicitudes-diseno/` y su script, `HISTORIAL.md`, `CLAUDE.md` y `.claude/`. GitHub Pages publica solo en unos dos minutos (`.github/workflows/pages.yml`, que en este repositorio aparece como omitido).
+El script ([scripts/publicar.mjs](scripts/publicar.mjs)) sube a ese repositorio **público** un solo commit con el código de `main`, sin el historial de este repo y sin lo privado o interno: `solicitudes-diseno/` y su script, `HISTORIAL.md`, `CLAUDE.md`, `.claude/` y el contexto de diseño (`PRODUCT.md`, `DESIGN.md` y `.impeccable/`). GitHub Pages publica solo en unos dos minutos (`.github/workflows/pages.yml`, que en este repositorio aparece como omitido).
 
 - Todo lo demás que llegue a `main` queda público al publicar: no escribas claves, contraseñas, correos personales ni datos de clientes en el repositorio.
 - En `reservao/gestiondeproyectos` no se hacen cambios directos: los cambios se hacen aquí y se publican con el script.

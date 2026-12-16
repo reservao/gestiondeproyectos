@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { FormActividad, FormEntregable, FormHito, FormProyecto, FormTarea } from '../components/formularios'
+import { FormActividad, FormCumplirHito, FormEntregable, FormHito, FormProyecto, FormTarea } from '../components/formularios'
 import { Notas } from '../components/Notas'
+import { useAvisar } from '../components/Avisos'
 import { ModalCompartir } from '../components/ModalCompartir'
 import { Gantt, LeyendaGantt, SelectorEscala, type Escala, type FilaGantt } from '../components/Gantt'
 import { Link2 } from 'lucide-react'
@@ -54,7 +55,7 @@ export default function ProyectoDetalle() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">
-              {p.codigo && <span className="text-slate-400">{p.codigo} · </span>}
+              {p.codigo && <span className="text-slate-500">{p.codigo} · </span>}
               {p.nombre}
             </h1>
             <p className="text-sm text-slate-500">
@@ -89,12 +90,15 @@ export default function ProyectoDetalle() {
             className={`-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap ${pestana === k ? 'border-indigo-600 font-medium text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
           >
             {l}
-            {k === 'hitos' && r.hitosVencidos.length > 0 && <PuntoAtraso texto={plural(r.hitosVencidos.length, 'hito vencido', 'hitos vencidos')} />}
+            {k === 'gantt' && r.actividadesAtrasadas.length > 0 && (
+              <PuntoAtraso texto={plural(r.actividadesAtrasadas.length, 'actividad atrasada', 'actividades atrasadas')} />
+            )}
+            {k === 'hitos' && r.hitosVencidos.length > 0 && <PuntoAtraso texto={plural(r.hitosVencidos.length, 'hito atrasado', 'hitos atrasados')} />}
             {k === 'tareas' && r.tareasAtrasadas.length > 0 && <PuntoAtraso texto={plural(r.tareasAtrasadas.length, 'tarea atrasada', 'tareas atrasadas')} />}
             {k === 'entregables' && r.entregablesAtrasados.length > 0 && (
               <PuntoAtraso texto={plural(r.entregablesAtrasados.length, 'entregable atrasado', 'entregables atrasados')} />
             )}
-            {k === 'notas' && cantidadNotas > 0 && <span className="ml-1 text-xs text-slate-400">{cantidadNotas}</span>}
+            {k === 'notas' && cantidadNotas > 0 && <span className="ml-1 text-xs text-slate-500">{cantidadNotas}</span>}
           </button>
         ))}
       </nav>
@@ -146,7 +150,7 @@ function Resumen({ p }: { p: Proyecto }) {
             </div>
             <div>
               <div className="label">Consultores</div>
-              {p.consultoresIds.length === 0 && <span className="text-sm text-slate-400">Sin consultores asignados</span>}
+              {p.consultoresIds.length === 0 && <span className="text-sm text-slate-500">Sin consultores asignados</span>}
               <div className="space-y-1">
                 {p.consultoresIds.map((c) => (
                   <div key={c}>
@@ -174,7 +178,17 @@ function Resumen({ p }: { p: Proyecto }) {
               {r.tareasHechas} de {r.tareas.length}
             </dd>
             <dt className="text-slate-500">Atrasos</dt>
-            <dd className={r.alertas ? 'font-medium text-red-600' : 'text-emerald-600'}>{r.alertas ? plural(r.alertas, 'atrasado') : 'Al día'}</dd>
+            <dd className={r.alertas ? 'text-red-600' : 'text-emerald-600'}>
+              {r.alertas ? (
+                <ul>
+                  {r.detalleAtrasos.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              ) : (
+                'Al día'
+              )}
+            </dd>
           </dl>
         </Panel>
         {p.descripcion && (
@@ -312,6 +326,8 @@ function GanttProyecto({ p }: { p: Proyecto }) {
 function Hitos({ p }: { p: Proyecto }) {
   const { db, guardar } = useStore()
   const [form, setForm] = useState<{ x?: Hito } | null>(null)
+  const [cumpliendo, setCumpliendo] = useState<Hito | null>(null)
+  const avisar = useAvisar()
   const hitos = db.hitos.filter((h) => h.proyectoId === p.id).sort((a, b) => a.orden - b.orden)
 
   const mover = (h: Hito, dir: -1 | 1) => {
@@ -325,7 +341,7 @@ function Hitos({ p }: { p: Proyecto }) {
   return (
     <div className="card overflow-x-auto">
       <div className="flex items-center justify-between p-4 pb-2">
-        <p className="text-sm text-slate-500">Marca cada hito cuando se cumpla. Usa las notas para el n° de OC, n° de factura, etc.</p>
+        <p className="text-sm text-slate-500">Marca cada hito cuando se cumpla. Al marcarlo se pide la fecha real y, si aplica, el n° de OC o factura, que queda en las notas.</p>
         <button className="btn-primary" onClick={() => setForm({})}>
           + Hito
         </button>
@@ -351,11 +367,16 @@ function Hitos({ p }: { p: Proyecto }) {
                     type="checkbox"
                     className="h-4 w-4 accent-emerald-600"
                     checked={h.cumplido}
-                    onChange={() => guardar('hitos', { ...h, cumplido: !h.cumplido, fechaReal: h.cumplido ? null : hoy() })}
+                    onChange={() => {
+                      if (!h.cumplido) return setCumpliendo(h)
+                      guardar('hitos', { ...h, cumplido: false })
+                      avisar(`Desmarcado: ${h.nombre}`, () => guardar('hitos', h))
+                    }}
+                    aria-label={h.cumplido ? `Desmarcar ${h.nombre}` : `Marcar ${h.nombre} como cumplido`}
                   />
                 </td>
                 <td className="cursor-pointer py-2" onClick={() => setForm({ x: h })}>
-                  <span className={h.cumplido ? 'text-slate-400 line-through' : 'font-medium'}>{h.nombre}</span>
+                  <span className={h.cumplido ? 'text-slate-500 line-through' : 'font-medium'}>{h.nombre}</span>
                 </td>
                 <td className="px-3">
                   <input
@@ -369,7 +390,7 @@ function Hitos({ p }: { p: Proyecto }) {
                   {h.cumplido ? (
                     <Badge color="green">Cumplido {h.fechaReal ? fmt(h.fechaReal) : ''}</Badge>
                   ) : vencido ? (
-                    <Badge color="red">Vencido {relativo(h.fechaPlan)}</Badge>
+                    <Badge color="red">Atrasado · {relativo(h.fechaPlan)}</Badge>
                   ) : h.fechaPlan ? (
                     <Badge color="slate">Pendiente · {relativo(h.fechaPlan)}</Badge>
                   ) : (
@@ -379,7 +400,7 @@ function Hitos({ p }: { p: Proyecto }) {
                 <td className="max-w-xs cursor-pointer truncate px-3 text-xs text-slate-500" onClick={() => setForm({ x: h })} title={h.notas || undefined}>
                   {h.notas || <span className="text-slate-300 group-hover:text-indigo-500">+ Agregar nota</span>}
                 </td>
-                <td className="px-2 text-slate-400 opacity-0 group-hover:opacity-100">
+                <td className="px-2 text-slate-500 opacity-0 group-hover:opacity-100">
                   <button onClick={() => mover(h, -1)} disabled={i === 0} className="px-1 hover:text-slate-700 disabled:opacity-30" title="Subir">
                     ↑
                   </button>
@@ -394,6 +415,7 @@ function Hitos({ p }: { p: Proyecto }) {
       </table>
       {hitos.length === 0 && <Vacio>Este proyecto no tiene hitos todavía.</Vacio>}
       {form && <FormHito hito={form.x} proyectoId={p.id} onCerrar={() => setForm(null)} />}
+      {cumpliendo && <FormCumplirHito hito={cumpliendo} onCerrar={() => setCumpliendo(null)} />}
     </div>
   )
 }
@@ -437,9 +459,9 @@ function Entregables({ p }: { p: Proyecto }) {
                     onChange={() => guardar('entregables', { ...e, estado: hecho ? 'pendiente' : 'entregado' })}
                   />
                 </td>
-                <td className={`py-2 ${hecho ? 'text-slate-400 line-through' : 'font-medium'}`}>{e.nombre}</td>
+                <td className={`py-2 ${hecho ? 'text-slate-500 line-through' : 'font-medium'}`}>{e.nombre}</td>
                 <td className="px-3 whitespace-nowrap">
-                  {fmt(e.fecha, 'EEE d MMM yyyy')} <span className="text-xs text-slate-400">· {relativo(e.fecha)}</span>
+                  {fmt(e.fecha, 'EEE d MMM yyyy')} {!hecho && <span className="text-xs text-slate-500">· {relativo(e.fecha)}</span>}
                 </td>
                 <td className="px-3">
                   <PersonaChip persona={persona(e.responsableId)} />
@@ -461,11 +483,12 @@ function Entregables({ p }: { p: Proyecto }) {
 // ---------- Kanban de tareas ----------
 
 const COLUMNAS: EstadoTarea[] = ['por_hacer', 'en_curso', 'revision', 'hecho']
+// Un punto junto al título de cada columna (antes era un borde superior grueso, que DESIGN.md descarta).
 const COLOR_COLUMNA: Record<EstadoTarea, string> = {
-  por_hacer: 'border-t-slate-400',
-  en_curso: 'border-t-sky-500',
-  revision: 'border-t-amber-400',
-  hecho: 'border-t-emerald-500',
+  por_hacer: 'bg-slate-400',
+  en_curso: 'bg-sky-500',
+  revision: 'bg-amber-400',
+  hecho: 'bg-emerald-500',
 }
 
 function Kanban({ p }: { p: Proyecto }) {
@@ -516,13 +539,14 @@ function Kanban({ p }: { p: Proyecto }) {
               }}
               onDragLeave={() => setSobre(null)}
               onDrop={() => soltar(col)}
-              className={`rounded-lg border border-t-4 border-slate-200 bg-slate-100/70 p-2 ${COLOR_COLUMNA[col]} ${sobre === col ? 'ring-2 ring-indigo-300' : ''}`}
+              className={`rounded-lg border border-slate-200 bg-slate-100/70 p-2 ${sobre === col ? 'ring-2 ring-indigo-300' : ''}`}
             >
               <div className="mb-2 flex items-center justify-between px-1">
-                <h3 className="text-sm font-semibold">
-                  {ESTADOS_TAREA[col]} <span className="font-normal text-slate-400">{lista.length}</span>
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+                  <span aria-hidden className={`h-2 w-2 rounded-full ${COLOR_COLUMNA[col]}`} />
+                  {ESTADOS_TAREA[col]} <span className="font-normal text-slate-500">{lista.length}</span>
                 </h3>
-                <button className="text-lg leading-none text-slate-400 hover:text-indigo-600" onClick={() => setForm({ estado: col })} title="Agregar tarea">
+                <button className="text-lg leading-none text-slate-500 hover:text-indigo-600" onClick={() => setForm({ estado: col })} title="Agregar tarea">
                   +
                 </button>
               </div>
@@ -538,11 +562,11 @@ function Kanban({ p }: { p: Proyecto }) {
                       onClick={() => setForm({ x: t })}
                       className={`cursor-pointer rounded-md border bg-white p-2.5 shadow-sm hover:border-indigo-300 ${atrasada ? 'border-red-300' : 'border-slate-200'} ${arrastrando === t.id ? 'opacity-50' : ''}`}
                     >
-                      <div className={`text-sm ${t.estado === 'hecho' ? 'text-slate-400 line-through' : ''}`}>{t.titulo}</div>
+                      <div className={`text-sm ${t.estado === 'hecho' ? 'text-slate-500 line-through' : ''}`}>{t.titulo}</div>
                       <div className="mt-2 flex items-center gap-1.5">
                         <BadgePrioridad p={t.prioridad} />
                         {t.fechaEntrega && (
-                          <span className={`text-[11px] ${atrasada ? 'font-semibold text-red-600' : 'text-slate-500'}`}>
+                          <span className={`text-xs ${atrasada ? 'font-semibold text-red-600' : 'text-slate-500'}`}>
                             {fmt(t.fechaEntrega)} {atrasada && '· atrasada'}
                           </span>
                         )}

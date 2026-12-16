@@ -62,13 +62,13 @@ export default function Equipo() {
                     </span>
                   </Link>
                 ))}
-                {comoJefe.length + comoConsultor.length === 0 && <p className="text-xs text-slate-400">Sin proyectos activos.</p>}
+                {comoJefe.length + comoConsultor.length === 0 && <p className="text-xs text-slate-500">Sin proyectos activos.</p>}
               </div>
             </div>
           )
         })}
       </div>
-      {db.personas.length === 0 && <p className="py-10 text-center text-slate-400">Agrega a las personas del equipo para poder asignarlas.</p>}
+      {db.personas.length === 0 && <p className="py-10 text-center text-slate-500">Agrega a las personas del equipo para poder asignarlas.</p>}
       {form && <FormPersona persona={form.x} onCerrar={() => setForm(null)} />}
     </div>
   )

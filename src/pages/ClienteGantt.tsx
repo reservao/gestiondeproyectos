@@ -26,7 +26,7 @@ export default function ClienteGantt() {
         Este enlace no es válido o está incompleto. Pide uno nuevo a tu jefe de proyecto.
       </div>
     )
-  if (!foto) return <p className="py-20 text-center text-slate-400">Cargando…</p>
+  if (!foto) return <p className="py-20 text-center text-slate-500">Cargando…</p>
 
   const { proyecto: p } = foto
   const avance = (() => {
@@ -47,7 +47,7 @@ export default function ClienteGantt() {
         tipo: 'barra',
         id: 'a' + i,
         etiqueta: a.n,
-        detalle: a.r ? <span className="shrink-0 text-xs text-slate-400">{a.r.split(' ')[0]}</span> : undefined,
+        detalle: a.r ? <span className="shrink-0 text-xs text-slate-500">{a.r.split(' ')[0]}</span> : undefined,
         inicio: a.i,
         fin: a.f,
         avance: a.a,
@@ -97,7 +97,7 @@ export default function ClienteGantt() {
         <div>
           <div className="text-xs font-medium tracking-wide text-slate-500 uppercase">Carta Gantt del proyecto</div>
           <h1 className="text-2xl font-bold">
-            {p.codigo && <span className="text-slate-400">{p.codigo} · </span>}
+            {p.codigo && <span className="text-slate-500">{p.codigo} · </span>}
             {p.nombre}
           </h1>
           <p className="text-sm text-slate-500">
@@ -148,7 +148,7 @@ export default function ClienteGantt() {
         </section>
       )}
 
-      <footer className="pt-2 text-center text-xs text-slate-400">
+      <footer className="pt-2 text-center text-xs text-slate-500">
         Vista de solo lectura con el estado del proyecto al {fmt(foto.generada, "d 'de' MMMM yyyy")}. Para una versión actualizada, solicita un nuevo enlace.
       </footer>
     </div>

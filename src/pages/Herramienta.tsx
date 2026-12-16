@@ -40,7 +40,7 @@ function Marco({ src, titulo }: { src: string; titulo: string }) {
   const [cargada, setCargada] = useState(false)
   return (
     <div className="card relative min-h-0 flex-1 overflow-hidden bg-white">
-      {!cargada && <p className="absolute inset-0 py-20 text-center text-slate-400">Cargando {titulo}…</p>}
+      {!cargada && <p className="absolute inset-0 py-20 text-center text-slate-500">Cargando {titulo}…</p>}
       <iframe src={src} title={titulo} onLoad={() => setCargada(true)} className={`h-full w-full ${cargada ? '' : 'opacity-0'}`} />
     </div>
   )

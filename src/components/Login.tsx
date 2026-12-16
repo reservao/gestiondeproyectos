@@ -36,7 +36,7 @@ export function Login({ children }: { children: ReactNode }) {
   }, [])
 
   if (!supabase || sesion) return <>{children}</>
-  if (sesion === undefined) return <p className="py-20 text-center text-slate-400">Cargando…</p>
+  if (sesion === undefined) return <p className="py-20 text-center text-slate-500">Cargando…</p>
 
   const entrar = async (e: FormEvent) => {
     e.preventDefault()
@@ -61,7 +61,7 @@ export function Login({ children }: { children: ReactNode }) {
         <button className="btn-primary w-full justify-center" disabled={entrando}>
           {entrando ? 'Entrando…' : 'Entrar'}
         </button>
-        <p className="text-xs text-slate-400">¿Olvidaste tu contraseña? Pídele al administrador que te asigne una nueva.</p>
+        <p className="text-xs text-slate-500">¿Olvidaste tu contraseña? Pídele al administrador que te asigne una nueva.</p>
       </form>
     </div>
   )

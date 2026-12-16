@@ -50,6 +50,8 @@ export interface Entregable {
   fecha: string
   responsableId: string | null
   estado: EstadoEntregable
+  /** El día en que se marcó como hecho. null: no está hecho, o se hizo antes de que se guardara esta fecha. */
+  hechoEl?: string | null
   notas: string
 }
 
@@ -62,6 +64,8 @@ export interface Actividad {
   fin: string
   responsableId: string | null
   avance: number
+  /** El día en que se marcó como hecho. null: no está hecho, o se hizo antes de que se guardara esta fecha. */
+  hechoEl?: string | null
   orden: number
 }
 
@@ -76,6 +80,8 @@ export interface Tarea {
   responsableId: string | null
   fechaEntrega: string | null
   estado: EstadoTarea
+  /** El día en que se marcó como hecho. null: no está hecho, o se hizo antes de que se guardara esta fecha. */
+  hechoEl?: string | null
   prioridad: Prioridad
   orden: number
 }

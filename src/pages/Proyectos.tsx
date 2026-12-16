@@ -54,7 +54,7 @@ export default function Proyectos() {
             <Link key={p.id} to={`/proyectos/${p.id}`} className="card block p-4 transition hover:border-indigo-300 hover:shadow">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-xs text-slate-400">{p.codigo}</div>
+                  <div className="text-xs text-slate-500">{p.codigo}</div>
                   <div className="truncate font-semibold" title={p.nombre}>
                     {p.nombre}
                   </div>
@@ -108,7 +108,7 @@ export default function Proyectos() {
           )
         })}
       </div>
-      {lista.length === 0 && <p className="py-10 text-center text-slate-400">No hay proyectos con ese filtro.</p>}
+      {lista.length === 0 && <p className="py-10 text-center text-slate-500">No hay proyectos con ese filtro.</p>}
       {nuevo && <FormProyecto onCerrar={() => setNuevo(false)} onCreado={(id) => navigate(`/proyectos/${id}`)} />}
     </div>
   )

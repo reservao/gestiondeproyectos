@@ -4,6 +4,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import ClienteGantt from './pages/ClienteGantt'
 import App from './App'
 import { Login } from './components/Login'
+import { AvisosProvider } from './components/Avisos'
 import { StoreProvider } from './lib/store'
 import './index.css'
 
@@ -18,7 +19,9 @@ createRoot(document.getElementById('root')!).render(
           element={
             <Login>
               <StoreProvider>
-                <App />
+                <AvisosProvider>
+                  <App />
+                </AvisosProvider>
               </StoreProvider>
             </Login>
           }

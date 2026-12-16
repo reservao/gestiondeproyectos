@@ -6,6 +6,7 @@ import { useStore } from './lib/store'
 import { BotonConfirmar } from './components/ui'
 import { MiCuenta } from './components/Login'
 import { FormLineas } from './components/formularios'
+import { ErrorPantalla } from './components/ErrorPantalla'
 import { useEffect, useState } from 'react'
 import { CalendarDays, ChartGantt, ExternalLink, FolderOpen, House, Menu, Settings, Users, X, type LucideIcon } from 'lucide-react'
 import Equipo from './pages/Equipo'
@@ -27,7 +28,7 @@ const claseEnlace = (activo: boolean) =>
   `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm whitespace-nowrap ${activo ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-slate-600 hover:bg-slate-100'}`
 
 export default function App() {
-  const { db, cargando, error, backend, lineaFiltro, setLineaFiltro } = useStore()
+  const { db, cargando, cargado, error, reintentar, backend, lineaFiltro, setLineaFiltro } = useStore()
   const [gestionLineas, setGestionLineas] = useState(false)
   // En el teléfono el menú se abre con un botón y se cierra al elegir una sección.
   const [menuAbierto, setMenuAbierto] = useState(false)
@@ -103,12 +104,12 @@ export default function App() {
               <a key={h.slug} href={h.url} target="_blank" rel="noopener" title={h.descripcion} className={claseEnlace(false)}>
                 <h.icono size={17} aria-hidden />
                 {h.nombre}
-                <ExternalLink size={13} className="text-slate-400" aria-label="(se abre en otra pestaña)" />
+                <ExternalLink size={13} className="text-slate-500" aria-label="(se abre en otra pestaña)" />
               </a>
             ),
           )}
         </nav>
-        <div className="mt-auto px-4 pt-2 pb-3 text-[11px] text-slate-400 md:p-4">
+        <div className="mt-auto px-4 pt-2 pb-3 text-xs text-slate-500 md:p-4">
           {backend.tipo === 'local' ? (
             <>
               <p>Modo demo: los datos se guardan solo en este navegador.</p>
@@ -135,7 +136,8 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 p-4 md:p-6">
+      {/* Espacio al pie en el teléfono: el aviso con Deshacer tapaba lo último de la página. */}
+      <main className="min-w-0 flex-1 p-4 pb-24 md:p-6">
         {lineaActiva && (
           <div className="mb-4 flex items-center gap-2 rounded-md px-3 py-2 text-sm" style={{ background: lineaActiva.color + '1a' }}>
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: lineaActiva.color }} />
@@ -145,13 +147,33 @@ export default function App() {
             </button>
           </div>
         )}
-        {error && !enHerramienta && <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">Error con los datos: {error}</div>}
+        {error && cargado && !enHerramienta && (
+          <div role="alert" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {/* Solo la carga: lo que no se pudo guardar se dice en el aviso del pie, con Reintentar. */}
+            <span>No se pudieron actualizar los datos. Puede que lo que ves no esté al día.</span>
+            <button onClick={reintentar} className="font-medium underline hover:text-red-900">
+              Volver a cargar
+            </button>
+            <span className="w-full text-xs text-red-600">Detalle: {error}</span>
+          </div>
+        )}
+        <ErrorPantalla clave={pathname}>
         {enHerramienta ? (
           <Routes>
             <Route path="/herramientas/:slug" element={<Herramienta />} />
           </Routes>
         ) : cargando ? (
-          <p className="py-20 text-center text-slate-400">Cargando…</p>
+          <p className="py-20 text-center text-slate-500">Cargando…</p>
+        ) : error && !cargado ? (
+          // Sin datos cargados no se muestra ninguna pantalla: dirían "nada atrasado" cuando en realidad no se sabe.
+          <div role="alert" className="card mx-auto mt-12 max-w-md p-6 text-center">
+            <h1 className="font-semibold">No pudimos cargar los proyectos</h1>
+            <p className="mt-1 text-sm text-slate-600">Revisa tu conexión a internet e inténtalo de nuevo. Si sigue fallando, avisa a quien administra la app.</p>
+            <button onClick={reintentar} className="btn-primary mt-4">
+              Reintentar
+            </button>
+            <p className="mt-4 text-xs break-words text-slate-500">Detalle: {error}</p>
+          </div>
         ) : (
           <Routes>
             <Route path="/" element={<Inicio />} />
@@ -162,6 +184,7 @@ export default function App() {
             <Route path="/equipo" element={<Equipo />} />
           </Routes>
         )}
+        </ErrorPantalla>
       </main>
       {gestionLineas && <FormLineas onCerrar={() => setGestionLineas(false)} />}
     </div>

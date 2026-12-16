@@ -63,7 +63,7 @@ export function Notas({ p }: { p: Proyecto }) {
               }}
               className={`flex-1 border-b-2 px-3 py-2 ${seccion === k ? `${borde} bg-white font-medium` : 'border-transparent text-slate-500 hover:bg-white/60'}`}
             >
-              {l} <span className="text-xs text-slate-400">{n}</span>
+              {l} <span className="text-xs text-slate-500">{n}</span>
             </button>
           ))}
         </div>
@@ -93,12 +93,12 @@ export function Notas({ p }: { p: Proyecto }) {
               >
                 <div className="truncate text-sm font-medium">{n.titulo || 'Sin título'}</div>
                 <div className="truncate text-xs text-slate-500">{textoPlano(n.contenido) || 'Vacía'}</div>
-                <div className="text-[11px] text-slate-400">{fechaHora(n.actualizada)}</div>
+                <div className="text-[11px] text-slate-500">{fechaHora(n.actualizada)}</div>
               </button>
             </li>
           ))}
           {lista.length === 0 && (
-            <li className="px-3 py-6 text-center text-sm text-slate-400">{busqueda ? 'Sin resultados.' : 'Aún no hay notas. Crea la primera con +.'}</li>
+            <li className="px-3 py-6 text-center text-sm text-slate-500">{busqueda ? 'Sin resultados.' : 'Aún no hay notas. Crea la primera con +.'}</li>
           )}
         </ul>
       </aside>
@@ -116,7 +116,7 @@ export function Notas({ p }: { p: Proyecto }) {
             }}
           />
         ) : (
-          <div className="flex flex-1 items-center justify-center p-10 text-center text-sm text-slate-400">
+          <div className="flex flex-1 items-center justify-center p-10 text-center text-sm text-slate-500">
             Selecciona una nota o crea una nueva con el botón +.
           </div>
         )}
@@ -222,7 +222,7 @@ function Editor({ nota, onCambio, onEliminar }: { nota: Nota; onCambio: (c: Part
               }
             }}
           />
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-slate-500">
             {nota.ambito === 'cliente' ? `Nota del cliente ${nota.cliente}` : 'Nota del proyecto'} · creada {fechaHora(nota.creada)} · editada{' '}
             {fechaHora(nota.actualizada)}
           </div>

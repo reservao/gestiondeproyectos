@@ -25,7 +25,7 @@ export function datosDemo(): DB {
   const d = (n: number) => sumarDias(h, n)
 
   const personas = [
-    { id: nuevoId(), nombre: 'Ana Pérez', rol: 'Jefa de proyecto', color: '#6366f1' },
+    { id: nuevoId(), nombre: 'Ana Pérez', rol: 'Jefa de proyecto', color: '#4f46e5' },
     { id: nuevoId(), nombre: 'Bruno Soto', rol: 'Consultor', color: '#0ea5e9' },
     { id: nuevoId(), nombre: 'Carla Díaz', rol: 'Consultora', color: '#f59e0b' },
     { id: nuevoId(), nombre: 'Diego Rojas', rol: 'Jefe de proyecto', color: '#10b981' },

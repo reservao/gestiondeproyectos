@@ -1,8 +1,11 @@
-# Hace una consulta diaria a Supabase para que no pause el proyecto gratuito.
-# Supabase pausa los proyectos Free tras 7 días sin actividad suficiente.
+# Consulta Supabase 4 veces al día para que no pause el proyecto gratuito.
+# Supabase pausa los proyectos Free tras 7 días sin actividad suficiente, y no dice
+# cuánta basta: con un llamado al día lo pausó igual (16-12-2026).
 #
-# Llama a la función public.mantener_activo() (supabase/schema.sql), que solo
-# devuelve la hora del servidor. La URL y la clave publishable son públicas por
+# Llama a la función public.mantener_activo() (supabase/schema.sql), que lee las
+# tablas del equipo (sin devolver nada de ellas), anota la hora en public.latido y
+# la devuelve. Además pide una fila de proyectos por la API, como hace la app; con
+# la clave publishable no trae datos, y si falla no cuenta como error. La URL y la clave publishable son públicas por
 # diseño (las mismas de pages.yml). Si la llamada falla, el workflow queda en rojo
 # y GitHub avisa por correo a quien lo activó.
 #
@@ -13,7 +16,7 @@ name: Mantener Supabase activo
 
 on:
   schedule:
-    - cron: '17 12 * * *' # todos los días, 12:17 UTC (09:17 en Chile en verano)
+    - cron: '17 0,6,12,18 * * *' # cada 6 horas (21:17, 03:17, 09:17 y 15:17 en Chile en verano)
   workflow_dispatch:
 
 permissions: {}
@@ -33,6 +36,9 @@ jobs:
             if respuesta=$(curl -fsS --max-time 30 -X POST "$SUPABASE_URL/rest/v1/rpc/mantener_activo" \
                 -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}'); then
               echo "Supabase respondió: $respuesta"
+              codigo=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+                "$SUPABASE_URL/rest/v1/proyectos?select=id&limit=1" -H "apikey: $SUPABASE_KEY" || true)
+              echo "Lectura de proyectos: HTTP $codigo"
               exit 0
             fi
             echo "Intento $intento falló; reintento en 30 segundos."

@@ -2,10 +2,14 @@ import {
   addDays,
   differenceInCalendarDays,
   format,
+  isValid,
   parseISO,
   startOfISOWeek,
 } from 'date-fns'
 import { es } from 'date-fns/locale'
+
+/** ¿Es una fecha AAAA-MM-DD que existe? (2026-02-30 o 2026-13-45 no). */
+export const esFecha = (texto: string) => /^\d{4}-\d{2}-\d{2}$/.test(texto) && isValid(parseISO(texto)) && aISO(parseISO(texto)) === texto
 
 export const hoy = () => format(new Date(), 'yyyy-MM-dd')
 
@@ -35,6 +39,8 @@ export const fmtSemana = (lunes: string) =>
   `${fmt(lunes, 'd MMM')} – ${fmt(finDeSemana(lunes), 'd MMM yyyy')}`
 
 export const numeroSemana = (iso: string) => format(parseISO(iso), 'I')
+/** Año al que pertenece la semana ISO (el 29-12-2025 es de la semana 1 de 2026). */
+export const anioSemana = (iso: string) => format(parseISO(iso), 'RRRR')
 
 /** Texto relativo: "hoy", "mañana", "en 3 días", "hace 2 días". */
 export const relativo = (iso: string | null | undefined) => {

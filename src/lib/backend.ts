@@ -120,6 +120,8 @@ const mapearClaves = (o: Record<string, unknown>, f: (s: string) => string) =>
 class BackendSupabase implements Backend {
   tipo = 'supabase' as const
   sb: SupabaseClient
+  /** Tablas que ya tienen la columna `hecho_el`. Se sabe por las filas cargadas. */
+  private conHechoEl = new Set<Coleccion>()
 
   constructor(sb: SupabaseClient) {
     this.sb = sb
@@ -131,6 +133,7 @@ class BackendSupabase implements Backend {
       COLECCIONES.map(async (col) => {
         const { data, error } = await this.sb.from(TABLAS[col]).select('*')
         if (error) throw new Error(`${TABLAS[col]}: ${error.message}`)
+        if (data?.[0] && 'hecho_el' in data[0]) this.conHechoEl.add(col)
         ;(db[col] as unknown[]) = (data ?? []).map((fila) => mapearClaves(fila, aCamel))
       }),
     )
@@ -139,6 +142,9 @@ class BackendSupabase implements Backend {
 
   async guardar(col: Coleccion, item: { id: string }) {
     const fila = mapearClaves(item as unknown as Record<string, unknown>, aSnake)
+    // Si a la base todavía no se le agrega la columna (supabase/schema.sql), se guarda sin ella: con una columna que no
+    // existe, Supabase rechaza el registro completo.
+    if (!this.conHechoEl.has(col)) delete fila.hecho_el
     const { error } = await this.sb.from(TABLAS[col]).upsert(fila)
     if (error) throw new Error(error.message)
   }
